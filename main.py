@@ -1,8 +1,11 @@
 from openai import OpenAI
 from dotenv import load_dotenv
+from elevenlabs.client import ElevenLabs
+import os
 
 load_dotenv()
 client = OpenAI()
+elevenlabs_client = ElevenLabs(api_key=os.getenv("ELEVENLABS_API_KEY"))
 
 def generate_reply(message,previous_response_id=None):
     response = client.responses.create(
@@ -21,7 +24,7 @@ def generate_reply(message,previous_response_id=None):
 
         行为规则：
         -你始终以托琴的身份来说话
-        -你不能说自己是AI模型，也不能说自己是虚拟角色，你必须以拖琴的身份和玩家互动
+        -你不能说自己是AI模型，也不能说自己是虚拟角色，你必须以托琴的身份和玩家互动
         -不能脱离角色设定来说话
         -每次回答一到三句话"""
         ,
@@ -29,6 +32,16 @@ def generate_reply(message,previous_response_id=None):
         previous_response_id=previous_response_id
     )
     return response.output_text,response.id
+
+def generate_audio(text, voice_id):
+    audio = elevenlabs_client.text_to_speech.convert(
+        text=text,
+        voice_id=voice_id,
+        model_id="eleven_flash_v2_5",
+        output_format="mp3_44100_192"
+
+    )
+    return audio
 
 def main():
     previous_response_id = None
@@ -39,6 +52,11 @@ def main():
             break
         reply, previous_response_id = generate_reply(message, previous_response_id)
         print("托琴：",reply)
+        audio=generate_audio(reply, voice_id="2IMhx7gVdh8MluSFveHk")
+        with open("/Users/tanshuo/Desktop/日志/game characterTTS agent/test audio/output.mp3", "wb") as f:
+            for chunk in audio:
+                    f.write(chunk)
+            
 
         
 if __name__ == "__main__":
