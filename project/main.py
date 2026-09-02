@@ -7,6 +7,11 @@ load_dotenv()
 client = OpenAI()
 elevenlabs_client = ElevenLabs(api_key=os.getenv("ELEVENLABS_API_KEY"))
 
+sessions = {
+    "player_001": "response_001",
+    "player_002": "response_002",
+}
+
 def generate_reply(message,previous_response_id=None):
     response = client.responses.create(
         model="gpt-5.4-mini",
